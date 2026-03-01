@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:lingored/models/lesson.dart';
+import 'package:lingored/providers/auth_provider.dart';
 import 'package:lingored/providers/app_state.dart';
+import 'package:lingored/models/lesson.dart';
 import 'package:lingored/screens/results_screen.dart';
 import 'package:lingored/widgets/exercise_widget.dart';
 
@@ -53,7 +54,11 @@ class _LessonScreenState extends State<LessonScreen>
     final words = widget.lesson.words;
     if (currentExerciseIndex >= words.length) {
       // All exercises completed, show results
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // Add XP to user
+        final authProvider = Provider.of<AuthProvider>(context, listen: false);
+        await authProvider.addXP(correctAnswers * 10);
+        
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
             builder: (context) => ResultsScreen(
